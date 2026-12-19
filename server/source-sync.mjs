@@ -62,7 +62,12 @@ function isPrivateAddress(hostname) {
 function isPrivateIp(address) {
   const value = address.toLowerCase()
   if (value.includes(':')) {
-    return value === '::1' || value.startsWith('fc') || value.startsWith('fd') || value.startsWith('fe8') || value.startsWith('fe9') || value.startsWith('fea') || value.startsWith('feb') || value.startsWith('::ffff:127.') || value.startsWith('::ffff:10.') || value.startsWith('::ffff:192.168.')
+    const mappedIpv4 = value.match(/^::ffff:(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+    if (mappedIpv4) {
+      const [, first, second] = mappedIpv4.map(Number)
+      return first === 0 || first === 10 || first === 127 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168) || (first === 169 && second === 254)
+    }
+    return value === '::1' || value.startsWith('fc') || value.startsWith('fd') || value.startsWith('fe8') || value.startsWith('fe9') || value.startsWith('fea') || value.startsWith('feb')
   }
   const octets = value.split('.').map(Number)
   if (octets.length !== 4 || octets.some((octet) => Number.isNaN(octet))) return true
