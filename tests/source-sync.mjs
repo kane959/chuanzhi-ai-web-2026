@@ -15,6 +15,17 @@ await assert.rejects(
   () => syncSource('http://127.0.0.1:8787/internal', { allowedHosts: ['127.0.0.1'], fetchImpl: fakeFetch }),
   /内网|回环/,
 )
+for (const address of ['::ffff:172.16.1.4', '::ffff:192.168.1.4', '::ffff:169.254.1.4']) {
+  await assert.rejects(
+    () => syncSource('https://example.edu.cn/notice', {
+      allowedHosts: ['example.edu.cn'],
+      fetchImpl: fakeFetch,
+      lookupImpl: async () => ({ address, family: 6 }),
+    }),
+    /内网|回环/,
+    `mapped private address should be rejected: ${address}`,
+  )
+}
 await assert.rejects(
   () => syncSource('https://other.example.org/notice', { allowedHosts: ['example.edu.cn'], fetchImpl: fakeFetch }),
   /白名单/,

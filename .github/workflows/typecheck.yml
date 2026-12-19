@@ -1,0 +1,37 @@
+name: Typecheck
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/typecheck.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/typecheck.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.0.0
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 20
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Activate pnpm
+        run: corepack prepare pnpm@9.15.0 --activate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run TypeScript compiler
+        run: node node_modules/typescript/bin/tsc -b --pretty false
