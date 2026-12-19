@@ -35,3 +35,4 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run TypeScript compiler
         run: node node_modules/typescript/bin/tsc -b --pretty false
+
